@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './app/AuthContext.jsx';
+import { ThemeProvider } from './app/ThemeContext.jsx';
 import Layout from './app/Layout.jsx';
 import ProtectedRoute from './app/ProtectedRoute.jsx';
 import { HomePage } from './features/home/HomePage.jsx';
@@ -31,5 +32,5 @@ function AppRoutes() {
 }
 
 export default function App() {
-  return <AuthProvider><AppRoutes /></AuthProvider>;
+  return <ThemeProvider><AuthProvider><AppRoutes /></AuthProvider></ThemeProvider>;
 }

@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f4f7fb" />
     <meta name="description" content="PlaceMate campus placement management" />
+    <script>
+      (() => {
+        try {
+          document.documentElement.dataset.theme = localStorage.getItem('placemate-theme') === 'dark' ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <title>PlaceMate</title>
   </head>
   <body>
