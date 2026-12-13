@@ -63,6 +63,8 @@ Create `server/.env` for local configuration. Keep real connection strings and s
 
 Use `server/.env.example` as the configuration template and keep actual values in the local `server/.env`. The example file must contain placeholders only; do not put actual credentials in it.
 
+For the frontend, `client/.env.example` documents `VITE_API_BASE_URL`. Leave it unset for local development; Vite proxies the existing `/api` requests to `http://localhost:5000`. Set it in Vercel to the backend origin (or its `/api` URL); the client normalizes the URL and appends `/api` when needed.
+
 ## Local setup on Windows
 
 1. Open two PowerShell terminals at the repository root.
@@ -103,6 +105,24 @@ npm.cmd --prefix client run build
 ```
 
 The backend test script uses Node.js's built-in test runner with Supertest. The production build is written to `client/dist/`.
+
+## Production deployment
+
+### Render (backend)
+
+- Create a **Web Service** from this repository with **Root Directory** `server`.
+- Use the Node runtime, **Build Command** `npm install`, and **Start Command** `npm start`.
+- Set `MONGODB_URI`, `JWT_SECRET`, `OFFICER_INVITE_CODE`, and `CLIENT_ORIGIN` in the service environment. `CLIENT_ORIGIN` must be the deployed Vercel site origin, without a trailing slash. Set `JWT_EXPIRES_IN` if the default `1d` is not suitable. Render supplies `PORT` dynamically; the server uses it.
+- Allow the Render service to connect to the Atlas cluster, then check `https://<render-service>.onrender.com/api/health` for `{ "status": "ok" }`.
+
+### Vercel (frontend)
+
+- Import this repository and set **Root Directory** to `client`.
+- Use **Build Command** `npm run build` and **Output Directory** `dist` (Vercel detects Vite automatically).
+- Set `VITE_API_BASE_URL` to the Render service origin, for example `https://<render-service>.onrender.com`. The client adds `/api` and keeps route paths normalized. No secret belongs in this variable.
+- `client/vercel.json` rewrites SPA routes to `index.html`, so refreshing a nested React Router route serves the app.
+
+Redeploy the frontend after setting its environment variable. Use the final Vercel origin in Render's `CLIENT_ORIGIN` value.
 
 ## Security
 
